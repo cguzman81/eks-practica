@@ -1,0 +1,38 @@
+#Creado por CarlosG
+#Fecha 20/07/2026
+#Contenedor Tipo proxy y App nodejs
+services:
+#Servicio 1 cn el nombre proxy
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eks-proxy
+    ports:
+      - "80:80"
+    networks:
+      - red-eks2
+    restart: unless-stopped
+
+#Servicio 2 con el aplicativo
+  app:
+    build:
+      context: ./APP
+      dockerfile: Dockerfile_dev
+    container_name: eks-app
+    expose:
+      - "3000"
+
+  #Rutas de volumenes del aplicativo  
+    volumes:
+      - ./APP:/app
+      - /app/node_modules
+    
+    
+    networks:
+      - red-eks2
+    restart: unless-stopped
+
+networks:
+  red-eks2:
+    external: true
